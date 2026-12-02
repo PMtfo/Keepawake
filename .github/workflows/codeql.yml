@@ -14,8 +14,10 @@ permissions:
 
 jobs:
   analyze:
-    runs-on: macos-15
-    timeout-minutes: 20
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     permissions:
       contents: read
       security-events: write
@@ -27,6 +29,9 @@ jobs:
         with:
           languages: swift
           build-mode: manual
-      - name: Build the app for analysis
-        run: bash scripts/build.sh "$RUNNER_TEMP/KeepAwake.app"
+      - name: Build the Swift sources for analysis
+        run: |
+          xcodebuild -version
+          swift --version
+          swift build -v --arch arm64 --scratch-path "$RUNNER_TEMP/swift-build"
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
