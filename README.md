@@ -24,7 +24,7 @@ KeepAwake 是 Apple Silicon Mac 上的菜单栏防休眠工具。它适合远程
 | 架构 | Apple Silicon，arm64 |
 | 最低系统 | macOS 11.0 |
 | Bundle ID | `com.keepawake.app` |
-| 版本 | 1.0.1 |
+| 版本 | 1.0.2 |
 
 ## 构建和验证
 

@@ -33,8 +33,6 @@ final class WakeSession {
     }
 
     func start(seconds: Int? = nil) throws {
-        stop()
-
         let child = Process()
         child.executableURL = URL(fileURLWithPath: "/usr/bin/caffeinate")
         var arguments = ["-i", "-d", "-s", "-w", String(ProcessInfo.processInfo.processIdentifier)]
@@ -49,6 +47,8 @@ final class WakeSession {
             }
         }
         try child.run()
+        // Keep the previous session alive if launching its replacement fails.
+        clearSession()
         process = child
 
         if let seconds {
@@ -63,6 +63,12 @@ final class WakeSession {
     }
 
     func stop() {
+        guard process != nil else { return }
+        clearSession()
+        onChange?()
+    }
+
+    private func clearSession() {
         let child = process
         process = nil
         endTime = nil
@@ -71,11 +77,9 @@ final class WakeSession {
         if let child, child.isRunning {
             child.terminate()
         }
-        onChange?()
     }
 
     deinit {
-        timer?.invalidate()
-        if let process, process.isRunning { process.terminate() }
+        clearSession()
     }
 }
