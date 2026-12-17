@@ -20,7 +20,12 @@ precondition(WakeDuration.remaining(5400) == "1:30:00")
 precondition(WakeDuration.remaining(65) == "01:05")
 
 let wake = WakeSession()
+var changes = 0
+wake.onChange = { changes += 1 }
+wake.stop()
+precondition(changes == 0, "Stopping an idle session should not refresh UI")
 try wake.start()
+precondition(changes == 1)
 precondition(wake.isAwake && wake.remainingTime == nil)
 wake.stop()
 precondition(!wake.isAwake)
